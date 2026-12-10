@@ -26,6 +26,16 @@ uv run --frozen --extra local --env-file .env slcm-rag --gemini --bundle contrac
 
 Run the default tests with `uv run --frozen --extra local pytest`. They do not need an API key. See evaluation options with `uv run --frozen --extra local python -m slcm_rag.evaluation --help`.
 
+## Index diagrams from a PDF
+
+Extract text and ask Gemini to describe diagrams on selected pages. The output is a `DocumentBundle` with the original page numbers. Selected page images are sent to Gemini. Omit `--pages` to scan every page.
+
+```powershell
+uv run --frozen --extra diagrams --env-file .env python -m slcm_rag.pdf_diagrams --pdf college.pdf --pages 2 4 --output college-bundle.json
+```
+
+Pass `college-bundle.json` to `slcm-rag --gemini` or `--retrieve-local`. FastEmbed indexes the extracted text and diagram descriptions locally. Keep the bundle if you want to reindex the same descriptions later.
+
 ## Backend handoff
 
 Open `slcm_rag.gemini.open_gemini_service()` once per backend process. It exposes `index_document`, `answer_question`, and `delete_document`. The backend supplies eligible document versions and serves the cited files.

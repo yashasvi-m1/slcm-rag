@@ -4,9 +4,9 @@ from contextlib import contextmanager
 from time import sleep
 
 import httpx
+from pydantic import BaseModel
 
 from .chunking import byte_encoding
-from .local import open_local_index
 from .models import AnswerDraft, Metrics, QueryDraft, TokenUsage
 from .service import RagError, RagService
 
@@ -19,18 +19,18 @@ class GeminiAnswerProvider:
         self.client = client
         self.answer_model = answer_model
 
-    def _generate[T: (AnswerDraft, QueryDraft)](
+    def generate[T: BaseModel](
         self,
         instructions: str,
-        payload: str,
+        parts: list[dict],
         schema: type[T],
         max_tokens: int,
-        metrics: Metrics,
+        metrics: Metrics | None = None,
     ) -> T:
         path = f"models/{self.answer_model}:generateContent"
         request = {
             "systemInstruction": {"parts": [{"text": instructions}]},
-            "contents": [{"role": "user", "parts": [{"text": payload}]}],
+            "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {
                 "responseMimeType": "application/json",
                 "responseJsonSchema": schema.model_json_schema(),
@@ -83,7 +83,7 @@ class GeminiAnswerProvider:
             )
             draft = schema.model_validate_json(text)
             reported = data.get("usageMetadata")
-            if reported:
+            if reported and metrics is not None:
                 usage = metrics.token_usage or TokenUsage()
                 usage.generation_input_tokens += reported.get("promptTokenCount", 0)
                 usage.generation_output_tokens += reported.get(
@@ -98,22 +98,33 @@ class GeminiAnswerProvider:
         return draft
 
     def rewrite(self, instructions: str, payload: str, metrics: Metrics) -> QueryDraft:
-        return self._generate(instructions, payload, QueryDraft, 300, metrics)
+        return self.generate(
+            instructions, [{"text": payload}], QueryDraft, 300, metrics
+        )
 
     def answer(self, instructions: str, payload: str, metrics: Metrics) -> AnswerDraft:
-        return self._generate(instructions, payload, AnswerDraft, 600, metrics)
+        return self.generate(
+            instructions, [{"text": payload}], AnswerDraft, 600, metrics
+        )
+
+
+@contextmanager
+def open_gemini_client() -> Iterator[httpx.Client]:
+    key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not key:
+        raise ValueError("Set GEMINI_API_KEY before using Gemini.")
+    with httpx.Client(
+        base_url=GEMINI_API_URL, headers={"x-goog-api-key": key}, timeout=20
+    ) as client:
+        yield client
 
 
 @contextmanager
 def open_gemini_service(collection_name: str | None = None) -> Iterator[RagService]:
-    key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not key:
-        raise ValueError("Set GEMINI_API_KEY before starting Gemini answer generation.")
+    from .local import open_local_index
+
     model = os.getenv("GEMINI_ANSWER_MODEL", DEFAULT_ANSWER_MODEL)
-    with httpx.Client(
-        base_url=GEMINI_API_URL, headers={"x-goog-api-key": key}, timeout=20
-    ) as client:
-        with open_local_index(collection_name) as index:
-            yield RagService(
-                index, GeminiAnswerProvider(client, answer_model=model), byte_encoding()
-            )
+    with open_gemini_client() as client, open_local_index(collection_name) as index:
+        yield RagService(
+            index, GeminiAnswerProvider(client, answer_model=model), byte_encoding()
+        )

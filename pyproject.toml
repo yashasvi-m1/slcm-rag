@@ -10,6 +10,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = ["pydantic>=2,<3", "tiktoken>=0.9,<1"]
 
 [project.optional-dependencies]
+diagrams = ["httpx>=0.27,<1", "pillow>=11,<14", "pypdfium2>=5,<6"]
 live = ["httpx>=0.27,<1", "openai>=2,<3", "qdrant-client>=1.16,<2"]
 local = ["fastembed>=0.9,<1", "httpx>=0.27,<1", "qdrant-client>=1.16,<2"]
 
