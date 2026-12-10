@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "document_id": "55555555-5555-4555-8555-555555555555",
+  "version": 1,
+  "title": "Synthetic Scholarship Guide",
+  "category": "scholarships",
+  "department": "ALL",
+  "academic_year": null,
+  "effective_date": null,
+  "expires_on": null,
+  "visibility": "students",
+  "source_url": null,
+  "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "file_type": "pdf",
+  "blocks": [
+    {
+      "block_id": "p2",
+      "text": "Submit scholarship applications through the student portal.",
+      "locator": {"kind": "pdf", "page": 2, "section": null, "paragraph": null, "line_start": null, "line_end": null}
+    }
+  ]
+}

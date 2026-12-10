@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "document_id": "66666666-6666-4666-8666-666666666666",
+  "version": 1,
+  "title": "Synthetic Scholarship Office Memo",
+  "category": "scholarships",
+  "department": "CS",
+  "academic_year": "2026-27",
+  "effective_date": null,
+  "expires_on": null,
+  "visibility": "students",
+  "source_url": null,
+  "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "file_type": "pdf",
+  "blocks": [
+    {
+      "block_id": "p1",
+      "text": "Submit scholarship applications at the scholarship office.",
+      "locator": {"kind": "pdf", "page": 1, "section": null, "paragraph": null, "line_start": null, "line_end": null}
+    }
+  ]
+}

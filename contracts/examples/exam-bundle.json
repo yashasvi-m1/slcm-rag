@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "document_id": "77777777-7777-4777-8777-777777777777",
+  "version": 1,
+  "title": "Synthetic Exam Guide",
+  "category": "exams",
+  "department": "ALL",
+  "academic_year": "2026-27",
+  "effective_date": null,
+  "expires_on": null,
+  "visibility": "students",
+  "source_url": null,
+  "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "file_type": "txt",
+  "blocks": [
+    {
+      "block_id": "line-1",
+      "text": "Collect exam admit cards from the examination office.",
+      "locator": {"kind": "txt", "page": null, "section": null, "paragraph": null, "line_start": 1, "line_end": 1}
+    }
+  ]
+}
